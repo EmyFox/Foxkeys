@@ -1,2 +1,2 @@
-# FoxKeys
-Teclado flotante Android. Instala el APK de Actions. Concede permiso de superposición. Para escribir usa el IME FoxKeys; para teclas globales instala e inicia Shizuku y autorízalo. No requiere root. Compatibilidad con juegos no garantizada. Pulsaciones discretas, no sostenidas. Sin registro de pulsaciones ni permiso de Internet.
+# FoxKeys III
+Independent cheat keyboard for GTA III classic on Android. No Shizuku, root, network or external keyboard. Enable IME, select it, enable overlay and open game. Tap floating III button, choose a code. Sends individual key-down/up events through the current IME input connection. Android/game may refuse input; no game modifications. Save separately before cheats. Original FoxKeys remains in Git history. Independent app ID allows both to coexist.

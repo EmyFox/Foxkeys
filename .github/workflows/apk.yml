@@ -26,5 +26,5 @@ jobs:
       - run: gradle --no-daemon :app:assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: FoxKeys-APK
+          name: FoxKeys-GTAIII-APK
           path: app/build/outputs/apk/debug/app-debug.apk

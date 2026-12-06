@@ -1,0 +1,5 @@
+package com.fox.gtacheats;
+final class Codes{
+ static final String[][] ALL={
+ {"Dinero +250,000","IFIWEREARICHMAN"},{"Armas","GUNSGUNSGUNS"},{"Salud","GESUNDHEIT"},{"Blindaje","TORTOISE"},{"Blindaje alternativo","TURTOISE"},{"Quitar policía","NOPOLICEPLEASE"},{"Subir búsqueda","MOREPOLICEPLEASE"},{"Tanque / vehículo","GIVEUSATANK"},{"Explotar vehículos","BANGBANGBANG"},{"Autos voladores","CHITTYCHITTYBB"},{"Autos invisibles","ANICESETOFWHEELS"},{"Mejor manejo","CORNERSLIKEMAD"},{"Acelerar juego","TIMEFLIESWHENYOU"},{"Cámara lenta","BOOOOORING"},{"Reloj rápido","MADWEATHER"},{"Soleado","SKINCANCERFORME"},{"Nublado","ILIKESCOTLAND"},{"Lluvia","ILOVESCOTLAND"},{"Niebla","PEASOUP"},{"Disturbios (no guardar)","ITSALLGOINGMAAAD"},{"Peatones hostiles (no guardar)","NOBODYLIKESME"},{"Peatones armados","WEAPONSFORALL"},{"Efectos violentos","NASTYLIMBSCHEAT"}};
+}
