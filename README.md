@@ -1,2 +1,2 @@
-# FoxKeys III
-Independent cheat keyboard for GTA III classic on Android. No Shizuku, root, network or external keyboard. Enable IME, select it, enable overlay and open game. Tap floating III button, choose a code. Sends individual key-down/up events through the current IME input connection. Android/game may refuse input; no game modifications. Save separately before cheats. Original FoxKeys remains in Git history. Independent app ID allows both to coexist.
+# FoxKeys III ADB
+Local ADB connection to 127.0.0.1 only. Pair with Android wireless debugging using split screen, then connect to the separate connection port. No Shizuku, no root. Fixed commands for user-selected game cheats only. Turn off debugging after use and forget pairing if no longer needed. No telemetry. Software RSA key stays in private app storage. External dependency: LibADB Android (Apache-2.0/GPL-3.0-or-later), Conscrypt, Bouncy Castle. Runtime compatibility with HyperOS/GTA III unverified.
