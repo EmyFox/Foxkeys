@@ -39,9 +39,20 @@ final class LocalAdb{
  static void connect(Context c,String p,Reply r){run(()->{Manager m=get(c);closeKeyboard();if(m.isConnected())m.disconnect();connected=m.connect("127.0.0.1",port(p));if(!connected)return "No conectado";String out=shell(m,"id");if(!out.contains("uid=2000")&&!out.contains("uid=0")){m.disconnect();connected=false;return "No se confirmó el permiso shell";}return "ADB conectado · pulsa Activar teclado UHID";},r);}
  static void disconnect(Reply r){run(()->{closeKeyboard();if(manager!=null)manager.disconnect();connected=false;return "Desconectado. Puedes apagar depuración inalámbrica.";},r);}
  static String shell(Manager m,String cmd)throws Exception{
-  try(AdbStream stream=m.openStream("shell:"+cmd);InputStream in=stream.openInputStream()){
-   ByteArrayOutputStream out=new ByteArrayOutputStream();byte[] b=new byte[1024];int n;while((n=in.read(b))!=-1){out.write(b,0,n);if(out.size()>16384)throw new IOException("Respuesta demasiado grande");}return out.toString("UTF-8");
-  }
+  // Explicit completion frame: do not read until EOF (LibADB 3.1.1 has a peer-close race).
+  String marker="FOX_END_"+UUID.randomUUID().toString().replace("-","");
+  String wrapped=cmd+"; _fox_rc=$?; printf '\\n"+marker+":%s\\n' \"$_fox_rc\"; sleep 1";
+  AdbStream stream=null;ByteArrayOutputStream bytes=new ByteArrayOutputStream();
+  try{
+   stream=m.openStream("shell:"+wrapped);
+   InputStream in=stream.openInputStream();byte[] buf=new byte[1024];
+   while(true){
+    int n;try{n=in.read(buf);}catch(IOException ex){throw new IOException("ADB cerró comando antes de confirmar: "+shortError(bytes.toString("UTF-8")),ex);}
+    if(n<0)throw new IOException("ADB terminó sin confirmar comando: "+shortError(bytes.toString("UTF-8")));
+    bytes.write(buf,0,n);if(bytes.size()>65536)throw new IOException("Respuesta demasiado grande");
+    String out=bytes.toString("UTF-8");int pos=out.indexOf("\n"+marker+":");if(pos>=0){int end=out.indexOf('\n',pos+marker.length()+2);if(end>=0)return out.substring(0,pos).trim();}
+   }
+  }finally{if(stream!=null)try{stream.close();}catch(Exception ignored){}}
  }
  static String shortError(String s){if(s==null)return "Error desconocido";String t=s.trim().replaceAll("\\s+"," ");return t.length()>170?t.substring(0,170)+"…":t;}
  static void closeKeyboard(){hidReady=false;AdbStream old=hidStream;OutputStream o=hidOut;hidOut=null;hidStream=null;hidReplies=null;if(o!=null)try{o.write("QUIT\n".getBytes(java.nio.charset.StandardCharsets.US_ASCII));o.flush();}catch(Exception ignored){}if(old!=null)try{old.close();}catch(Exception ignored){}}
@@ -70,15 +81,15 @@ final class LocalAdb{
  static void activate(Reply r){run(()->{
   Manager m=manager;if(m==null||!m.isConnected()){connected=false;return "Conecta ADB primero";}
   if(keyboardReady())return "Teclado físico virtual ya reconocido por Android";
-  closeKeyboard();String bin=deploy(m);String dir=bin.substring(0,bin.lastIndexOf('/'));
+  closeKeyboard();String bin;try{String probe=shell(m,"ls -l /dev/uhid; echo FOX_PROBE");if(!probe.contains("FOX_PROBE"))return "ADB no completó diagnóstico UHID";if(probe.contains("No such file"))return "HyperOS no expone /dev/uhid";bin=deploy(m);}catch(Exception e){return "Preparación: "+shortError(e.getMessage());}String dir=bin.substring(0,bin.lastIndexOf('/'));
   try{
-   AdbStream stream=m.openStream("exec:"+bin+" 2>&1");hidStream=stream;hidOut=stream.openOutputStream();BlockingQueue<String> q=new LinkedBlockingQueue<>(128);hidReplies=q;
-   Thread reader=new Thread(()->{try(BufferedReader br=new BufferedReader(new InputStreamReader(stream.openInputStream(),java.nio.charset.StandardCharsets.UTF_8))){String line;while((line=br.readLine())!=null){if(line.startsWith("FOX_"))q.offer(line);}}catch(Exception ignored){}finally{q.offer("FOX_CLOSED");}},"fox-hid-reader");reader.setDaemon(true);reader.start();
+   AdbStream stream=m.openStream("shell:exec "+bin+" 2>&1");hidStream=stream;hidOut=stream.openOutputStream();BlockingQueue<String> q=new LinkedBlockingQueue<>(128);hidReplies=q;
+   Thread reader=new Thread(()->{try(BufferedReader br=new BufferedReader(new InputStreamReader(stream.openInputStream(),java.nio.charset.StandardCharsets.UTF_8))){String line;while((line=br.readLine())!=null){line=line.trim();if(line.startsWith("FOX_"))q.offer(line);else if(!line.isEmpty())q.offer("FOX_ERR proceso: "+shortError(line));}}catch(Exception ex){q.offer("FOX_ERR lectura: "+shortError(ex.getMessage()));}finally{q.offer("FOX_CLOSED");}},"fox-hid-reader");reader.setDaemon(true);reader.start();
    awaitReply(q,"FOX_READY",15);
    long until=SystemClock.elapsedRealtime()+5000;while(!deviceVisible()&&SystemClock.elapsedRealtime()<until)Thread.sleep(150);
    if(!deviceVisible())throw new IOException("El kernel inició UHID, pero Android no mostró un teclado alfabético");
    hidReady=true;return "Teclado físico virtual reconocido por Android. Abre GTA III.";
-  }catch(Exception e){closeKeyboard();return shortError(e.getMessage());}
+  }catch(Exception e){closeKeyboard();return "Inicio UHID: "+shortError(e.getMessage());}
   finally{try{shell(m,"rm -f "+bin+"; rmdir "+dir);}catch(Exception ignored){}}
  },r);}
  static void send(String raw,boolean ignored,boolean slow,Reply r){
