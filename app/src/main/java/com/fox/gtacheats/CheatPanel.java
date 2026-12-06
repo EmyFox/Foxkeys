@@ -7,10 +7,10 @@ final class CheatPanel extends LinearLayout{
  private LinearLayout row(){LinearLayout r=new LinearLayout(getContext());addView(r,new LayoutParams(-1,-2));return r;}
  private void btn(LinearLayout r,String s,Runnable action){TextView t=Ui.button(getContext(),s,action);LayoutParams p=new LayoutParams(0,d(36),1);p.setMargins(d(2),d(2),d(2),d(2));r.addView(t,p);}
  private void status(String s){if(status!=null)status.setText(s);}
- private void send(String s){status("Enviando vía ADB…");LocalAdb.send(s,textMode,slow,this::status);}
+ private void send(String s){status("Enviando vía UHID…");LocalAdb.send(s,textMode,slow,this::status);}
  private void draw(){removeAllViews();Context c=getContext();LinearLayout top=row();TextView title=Ui.text(c,"FOX / III",17,Ui.ACCENT);top.addView(title,new LayoutParams(0,d(36),1));btn(top,manual?"Trucos":"ABC",()->{manual=!manual;draw();});btn(top,"Cerrar",close);
- status=Ui.text(c,LocalAdb.ready()?"ADB conectado":"Conecta ADB en FoxKeys III",11,Ui.MUTED);addView(status);
- LinearLayout opts=row();btn(opts,textMode?"Método: texto":"Método: teclas",()->{textMode=!textMode;draw();});btn(opts,slow?"Lento":"Rápido",()->{slow=!slow;draw();});
+ status=Ui.text(c,LocalAdb.keyboardReady()?"Teclado UHID reconocido":"Activa UHID en FoxKeys III",11,Ui.MUTED);status.setMaxLines(3);addView(status);
+ LinearLayout opts=row();btn(opts,"UHID · teclado",()->status(LocalAdb.keyboardReady()?"Android reconoce el teclado":"Activa UHID en FoxKeys"));btn(opts,slow?"150 ms":"80 ms",()->{slow=!slow;draw();});
  if(!manual){ScrollView sc=new ScrollView(c);sc.setFillViewport(false);LinearLayout list=new LinearLayout(c);list.setOrientation(VERTICAL);sc.addView(list);int cols=2;for(int i=0;i<Codes.ALL.length;i+=cols){LinearLayout r=new LinearLayout(c);list.addView(r);for(int k=i;k<Math.min(i+cols,Codes.ALL.length);k++){String[] item=Codes.ALL[k];btn(r,item[0],()->send(item[1]));}}int height=Math.min(d(175),Math.max(d(88),getResources().getDisplayMetrics().heightPixels/2-d(84)));addView(sc,new LayoutParams(-1,height));}
  else{buffer=Ui.text(c,typed.length()==0?"Escribe un código":typed.toString(),14,Ui.ACCENT);addView(buffer);for(String line:new String[]{"QWERTYUIOP","ASDFGHJKL","ZXCVBNM"}){LinearLayout r=row();for(char ch:line.toCharArray())btn(r,String.valueOf(ch),()->{if(typed.length()<64)typed.append(ch);buffer.setText(typed.toString());});}LinearLayout r=row();btn(r,"Borrar",()->{if(typed.length()>0)typed.deleteCharAt(typed.length()-1);buffer.setText(typed.toString());});btn(r,"Enviar",()->send(typed.toString()));btn(r,"Limpiar",()->{typed.setLength(0);buffer.setText("");});}
  }

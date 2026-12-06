@@ -5,7 +5,7 @@
 <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
 <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
 <queries><package android:name="com.rockstar.gta3"/></queries>
-<application android:label="FoxKeys III ADB" android:icon="@drawable/ic_keys" android:theme="@style/AppTheme" android:allowBackup="false">
+<application android:label="FoxKeys III UHID" android:icon="@drawable/ic_keys" android:theme="@style/AppTheme" android:allowBackup="false">
 <activity android:name=".MainActivity" android:exported="true"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity>
 <service android:name=".CheatIme" android:label="FoxKeys III" android:permission="android.permission.BIND_INPUT_METHOD" android:exported="true"><intent-filter><action android:name="android.view.InputMethod"/></intent-filter><meta-data android:name="android.view.im" android:resource="@xml/input_method"/></service>
 <service android:name=".FloatService" android:exported="false" android:foregroundServiceType="specialUse"><property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="User-operated shortcut to the cheat input method"/></service>

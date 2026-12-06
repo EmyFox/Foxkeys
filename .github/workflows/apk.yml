@@ -23,8 +23,19 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Build ARM64 UHID keyboard helper
+        run: |
+          set -e
+          CLANG=$(find "$ANDROID_HOME/ndk" -path '*/bin/aarch64-linux-android30-clang' | sort -V | tail -1)
+          if [ -z "$CLANG" ]; then
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'ndk;27.2.12479018'
+            CLANG="$ANDROID_HOME/ndk/27.2.12479018/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android30-clang"
+          fi
+          mkdir -p app/src/main/assets
+          "$CLANG" -std=c11 -O2 -Wall -Wextra -fPIE -pie app/src/main/native/foxhid.c -o app/src/main/assets/foxhid
+          file app/src/main/assets/foxhid
       - run: gradle --no-daemon :app:assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: FoxKeys-III-ADB
+          name: FoxKeys-III-UHID
           path: app/build/outputs/apk/debug/app-debug.apk
